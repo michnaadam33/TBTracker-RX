@@ -1,6 +1,6 @@
 /***********************************************************************************
 * SETTINGS
-* 
+*
 * It is important that you work through this file and and change the parameters
 * when needed so.
 *
@@ -19,7 +19,7 @@
 // Set to false if you want the software to upload and store your telemetry in the sondehub database
 // Set to true if you only want to upload the telemetry but not store it in the database (recommended when testing)
 // If DEVFLAG is set to true, the Serial output will still let you know if an upload to Sondehub succeeded
-#define DEVFLAG false
+#define DEVFLAG true   // Stratoscout: true while testing, false for the flight
 
 //============================================================================
 // Define which radiochip you use
@@ -28,33 +28,33 @@
 #define USE_SX127X
 
 //============================================================================
-// 
+//
 //                **** IMPORTANT - READ THIS ****
-// 
+//
 // TBTracker-RX needs an ESP32 with 2 cores. One core is used for the main
 // program and the other core is used for uploading packets to Sondehub
-// 
-// With the latest libraries and board definitions, the program will not fit 
-// anymore in the old ESP32 boards like the T-Beam with the default memory 
-// partition scheme. 
-// 
+//
+// With the latest libraries and board definitions, the program will not fit
+// anymore in the old ESP32 boards like the T-Beam with the default memory
+// partition scheme.
+//
 // To get around this issue select "HUGE APP" in the board options in the Arduino IDE
 // However, some board definitions do not allow changing the partition scheme.
-// In that case, select one of the ESP32 DEV modules like "ESP32 DEV Module" as 
+// In that case, select one of the ESP32 DEV modules like "ESP32 DEV Module" as
 // your board and choose the "HUGE APP" option.
 // Be sure to set the correct PIN numbers for your specific board
 //============================================================================
 // If a pin is not connected, set it to -1
 // Define the SPI pin numbers
-#define SCK 5
+#define SCK 18     // Stratoscout receiver: NodeMCU ESP-WROOM-32 + Ra-02, VSPI
 #define MISO 19
-#define MOSI 27
-#define CS 18
+#define MOSI 23
+#define CS 5
 // Define the pin numbers for the radio chip
-#define PIN_NSS   18 
+#define PIN_NSS   5
 #define PIN_DIO0  26
-#define PIN_RESET 23  
-#define PIN_DIO1  -1
+#define PIN_RESET 14
+#define PIN_DIO1  27
 #define PIN_BUSY  -1
 
 //************************************************************************
@@ -64,9 +64,10 @@
 // Leave the define when you have a GPS connected to your esp32
 // If you do not have a GPS connected, comment out the line: "#define USE_GPS"
 //************************************************************************
-#define USE_GPS
-#define GPS_RX 12
-#define GPS_TX 15
+// Stratoscout: no GPS yet. Do not use GPIO 12 (strapping pin); use e.g. RX 16, TX 17
+// #define USE_GPS
+#define GPS_RX 16
+#define GPS_TX 17
 #define GPS_BAUD 9600
 
 // Uncomment to print GPS Debuging info
@@ -75,7 +76,7 @@
 /************************************************************************
 * Parameters for the optional SSD1306 OLED panel which can be mounted
 * to a TTGO T-Beam or any other ESP32
-*   
+*
 * Change the if needed
 ************************************************************************************/
 // Comment these lines out if you do not use a SSD1306 panel
@@ -87,7 +88,7 @@
 
 /***********************************************************************************
 * THIS SECTION IS NEW AS OF V0.0.11
-* i2c PIN and PMU settings 
+* i2c PIN and PMU settings
 * These are used if you have a Power Management chip present.
 * The PMU chips are usually built in the new T-BEAM v1.1 and v1.2
 ************************************************************************************/
@@ -98,44 +99,36 @@
 
 /***********************************************************************************
 * WIFI SETTINGS
-*  
+*
 * you can define three SSID's with password here.
 * For example: your home network, you phone's mobile hotspot and maybe another network
 * You need to specify at least 1 SSID and password
 * All the values are case sensitive!
 ************************************************************************************/
-#define WIFI_SSID_1  "MySSID"
-#define WIFI_PASSWORD_1 "MyPassword"
- 
-#define WIFI_SSID_2  "MyMobileHotspot"
-#define WIFI_PASSWORD_2 "MyOtherPassword"
-
-#define WIFI_SSID_3  ""
-#define WIFI_PASSWORD_3 ""
+// Stratoscout: Wi-Fi networks are in secrets.h (not in git). Copy secrets.h.example to secrets.h.
+#include "secrets.h"
 
 /************************************************************************
 * UPLOADER INFO
-*  
+*
 * Change this!
 * This is what is shown on Sondehub
 ************************************************************************************/
 // Callsign to show up on Sondehub as the "Receiver"
-#define CALLSIGN "MYCALL"
+#define CALLSIGN "PARADOX"
 // Contact e-mail (optional)
-#define UPLOADER_EMAIL "somebody@somedomain.org"
+// UPLOADER_EMAIL is in secrets.h
 // Antenna used (optional)
-#define ANTENNA_USED "GP"
+#define ANTENNA_USED "5 dBi mag mount"
 // Radio used (optional)
-#define RADIO_USED "T-Beam"
+#define RADIO_USED "Ra-02 SX1278"
 // Display the mobile flag (car icon) on the map
-#define I_AM_MOBILE false
+#define I_AM_MOBILE true
 // Display a custom comment on sondehub. Just comment it out if you do not want a custom comment
 // #define PAYLOAD_COMMENT "TBTracker-RX test"
 // Latidude, longitude and altitude in meters of the uploader
 // Fill this in if you are not using a GPS
-#define UPL_LAT 52.0000
-#define UPL_LON 5.0000
-#define UPL_ALT 14
+// UPL_LAT, UPL_LON, UPL_ALT (home position) are in secrets.h
 // Set this to false if you don't want your postion uploaded to the sondenhub map
 #define UPLOAD_YOUR_POSITION true
 // Set this to false if you don't want the packet you received from the payload to upload to Sondehub
@@ -144,7 +137,7 @@
 
 /***********************************************************************************
 * LORA SETTINGS
-*  
+*
 * Change when needed
 ************************************************************************************/
 #define LORA_FREQUENCY  432.662      // Frequency the radio chip is listening
@@ -162,7 +155,7 @@
 // 1 = (normal for SSDV)       Implicit mode, Error coding 4:5, Bandwidth 20.8kHz,  SF 6, Low data rate optimize off
 // 2 = (normal for repeater)   Explicit mode, Error coding 4:8, Bandwidth 62.5kHz,  SF 8, Low data rate optimize off
 // 3 = (normal for fast SSDV)  Explicit mode, Error coding 4:6, Bandwidth 250kHz,   SF 7, Low data rate optimize off
-// 4 = Test mode not for normal use.   - NUT SUPPORTED 
+// 4 = Test mode not for normal use.   - NUT SUPPORTED
 // 5 = (normal for calling mode)   Explicit mode, Error coding 4:8, Bandwidth 41.7kHz, SF 11, Low data rate optimize off
 // 99 = (LoRa APRS)                Explicit mode, Error coding 4:5, Bandwidth 125KHz,  SF 12 experimental - Only receiving, no i-gating, or uploading. Requires Frequency set to 433.775
 
@@ -173,9 +166,9 @@
 
 /***********************************************************************************
 * FLASH PIN settings
-*  
+*
 * This pin will be set HIGH for 300ms when a new packet is received
-* You can for example attach a LED to it. 
+* You can for example attach a LED to it.
 * It can be any pin you find suitable on your board
 *
 * Uncomment and change the pin number when you do need a flash pin
@@ -184,15 +177,15 @@
 
 /***********************************************************************************
 * TIME SETTINGS
-*  
+*
 * Change when needed
 ************************************************************************************/
 const char* ntpServer = "pool.ntp.org";    // URL for NTP server(s). We need an accurate date and time.
 
 /***********************************************************************************
 * JSON SETTINGS
-*  
-* This will probably need no change. 
+*
+* This will probably need no change.
 * These are the URL's where the JSONS are uploaded to.
 ************************************************************************************/
 String JSON_URL = "https://api.v2.sondehub.org/amateur/telemetry";
