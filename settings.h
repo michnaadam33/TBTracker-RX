@@ -115,7 +115,7 @@
 * This is what is shown on Sondehub
 ************************************************************************************/
 // Callsign to show up on Sondehub as the "Receiver"
-#define CALLSIGN "PARADOX"
+#define CALLSIGN "YETII1-CHASE"
 // Contact e-mail (optional)
 // UPLOADER_EMAIL is in secrets.h
 // Antenna used (optional)
@@ -140,7 +140,7 @@
 *
 * Change when needed
 ************************************************************************************/
-#define LORA_FREQUENCY  432.662      // Frequency the radio chip is listening
+#define LORA_FREQUENCY  434.450      // Stratoscout: ISM 433.05-434.79 MHz (no amateur licence). Must match the tracker
 #define LORA_BANDWIDTH 125.0         // Do not change, change LORA_MODE instead
 #define LORA_SPREADFACTOR 9          // Do not change, change LORA_MODE instead
 #define LORA_CODERATE 7              // Do not change, change LORA_MODE instead
